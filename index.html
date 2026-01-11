@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAMES Love Calculator 💕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --pink: #FCE4EC;
+            --rose: #E91E63;
+            --purple: #CE93D8;
+            --gold: #FFD700;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 55%, #FF99AC 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Floating Hearts Background */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart-particle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .hero-heart {
+            font-size: 80px;
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(233, 30, 99, 0.5));
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.2); }
+        }
+
+        h1 { color: white; font-size: 2.5rem; text-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 10px 0; }
+        p.tagline { color: var(--pink); margin-bottom: 30px; font-weight: 600; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label { color: white; display: block; margin-bottom: 8px; font-weight: 600; }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper span {
+            position: absolute;
+            left: 15px;
+            color: var(--rose);
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            outline: none;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        input:focus { border-color: var(--purple); box-shadow: 0 0 15px rgba(206, 147, 216, 0.5); }
+
+        .calc-btn {
+            background: linear-gradient(to right, #E91E63, #FF4081);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(233, 30, 99, 0.4);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.6);
+        }
+
+        /* Result Card Custom Styles */
+        .card-names {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: white;
+            text-transform: capitalize;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .heart-divider {
+            display: inline-block;
+            margin: 0 8px;
+            animation: heartbeat 1s infinite;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32) !important;
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.2) !important;
+            font-size: 0.9rem !important;
+            padding: 12px 20px !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+        }
+
+        #loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .suspense-emoji { font-size: 50px; animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        #result { display: none; }
+        .result-card {
+            padding: 40px;
+            border-radius: 30px;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .big-letter { font-size: 80px; font-weight: 800; margin-bottom: 10px; }
+        
+        /* Result Variants */
+        .res-Friends { background: rgba(52, 152, 219, 0.4); border: 2px solid #3498db; }
+        .res-Love { background: rgba(231, 76, 60, 0.4); border: 2px solid #e74c3c; }
+        .res-Affection { background: rgba(255, 182, 193, 0.4); border: 2px solid #ffb6c1; }
+        .res-Marriage { background: rgba(241, 196, 15, 0.4); border: 2px solid #f1c40f; }
+        .res-Enemy { background: rgba(52, 73, 94, 0.4); border: 2px solid #34495e; }
+        .res-Siblings { background: rgba(243, 156, 18, 0.4); border: 2px solid #f39c12; }
+
+    </style>
+</head>
+<body>
+
+<div class="floating-hearts" id="bg-hearts"></div>
+
+<div class="container">
+    <div id="hero">
+        <div class="hero-heart">❤️</div>
+        <h1>FLAMES</h1>
+        <p class="tagline">Just for fun – Discover your FLAMES bond 💕</p>
+    </div>
+
+    <div id="input-section" class="glass-card">
+        <div class="input-group">
+            <label>Your Name</label>
+            <div class="input-wrapper">
+                <span>❤️</span>
+                <input type="text" id="name1" placeholder="Enter your name">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>Partner's Name</label>
+            <div class="input-wrapper">
+                <span>💖</span>
+                <input type="text" id="name2" placeholder="Enter their name">
+            </div>
+        </div>
+        <button class="calc-btn" onclick="calculateFLAMES()">Calculate FLAMES 🔥</button>
+    </div>
+
+    <div id="loader" class="glass-card">
+        <div class="suspense-emoji" id="emoji">👀</div>
+        <h3 id="suspense-msg" style="color: white; margin-top: 20px;">Something interesting is cooking...</h3>
+    </div>
+
+    <div id="result">
+        <div id="result-content" class="result-card glass-card">
+            <div class="card-names">
+                <span id="card-n1">Name 1</span> 
+                <span class="heart-divider">❤️</span> 
+                <span id="card-n2">Name 2</span>
+            </div>
+            <div class="big-letter" id="res-letter">F</div>
+            <h2 id="res-title">Friends</h2>
+            <div id="res-emoji" style="font-size: 40px; margin: 15px 0;">🫂</div>
+            <p id="res-desc">A bond that lasts forever!</p>
+            
+            <div class="button-group">
+                <button class="calc-btn download-btn" onclick="downloadCard()">Download Result Card 📥</button>
+                <button class="calc-btn secondary-btn" onclick="location.reload()">Try Again ✨</button>
+            </div>
+        </div>
+        </div>
+</div>
+
+<script>
+    // Generate background floating hearts
+    const bgContainer = document.getElementById('bg-hearts');
+    for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-particle';
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        bgContainer.appendChild(heart);
+    }
+
+    const messages = [
+        { emoji: "😌", text: "Cooool buddy… wait a second" },
+        { emoji: "👀💗", text: "Something interesting is cooking…" },
+        { emoji: "💓⏳", text: "Love engine processing…" }
+    ];
+
+    const results = {
+        'F': { title: 'Friends', emoji: '💙🫂', desc: 'A bond that lasts forever. You\'re each other\'s person!', class: 'res-Friends' },
+        'L': { title: 'Love', emoji: '❤️✨', desc: 'The sparks are flying! A match made in the stars.', class: 'res-Love' },
+        'A': { title: 'Affection', emoji: '🌸💕', desc: 'There\'s a sweet tenderness here that\'s truly special.', class: 'res-Affection' },
+        'M': { title: 'Marriage', emoji: '💍✨', desc: 'Get the rings ready! This one\'s for the long haul.', class: 'res-Marriage' },
+        'E': { title: 'Enemy', emoji: '💔⚡', desc: 'Spicy rivals! Maybe keep a little distance... for now.', class: 'res-Enemy' },
+        'S': { title: 'Siblings', emoji: '🍭🏡', desc: 'Protective and playful. A truly wholesome connection.', class: 'res-Siblings' }
+    };
+
+    function calculateFLAMES() {
+        const rawName1 = document.getElementById('name1').value;
+        const rawName2 = document.getElementById('name2').value;
+        const n1 = rawName1.toLowerCase().replace(/\s/g, '');
+        const n2 = rawName2.toLowerCase().replace(/\s/g, '');
+
+        if(!n1 || !n2) return alert("Please enter both names! 💕");
+
+        // UI Transitions
+        document.getElementById('input-section').style.display = 'none';
+        document.getElementById('hero').style.display = 'none';
+        document.getElementById('loader').style.display = 'flex';
+
+        // Set names on the result card
+        document.getElementById('card-n1').innerText = rawName1;
+        document.getElementById('card-n2').innerText = rawName2;
+
+        const msg = messages[Math.floor(Math.random() * messages.length)];
+        document.getElementById('emoji').innerText = msg.emoji;
+        document.getElementById('suspense-msg').innerText = msg.text;
+
+        // FLAMES Logic
+        let flames = "FLAMES";
+        let name1Arr = n1.split('');
+        let name2Arr = n2.split('');
+
+        name1Arr.forEach((char, index) => {
+            if (name2Arr.includes(char)) {
+                let pos = name2Arr.indexOf(char);
+                name2Arr.splice(pos, 1);
+                name1Arr[index] = '';
+            }
+        });
+        
+        let count = (name1Arr.join('') + name2Arr.join('')).length;
+        
+        setTimeout(() => {
+            let flamesArr = ["F", "L", "A", "M", "E", "S"];
+            while (flamesArr.length > 1) {
+                let removeIdx = (count % flamesArr.length) - 1;
+                if (removeIdx >= 0) {
+                    let left = flamesArr.slice(0, removeIdx);
+                    let right = flamesArr.slice(removeIdx + 1);
+                    flamesArr = right.concat(left);
+                } else {
+                    flamesArr.splice(flamesArr.length - 1, 1);
+                }
+            }
+
+            const finalKey = flamesArr[0];
+            const finalResult = results[finalKey];
+
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            const content = document.getElementById('result-content');
+            content.className = `result-card glass-card ${finalResult.class}`;
+            document.getElementById('res-letter').innerText = finalKey;
+            document.getElementById('res-title').innerText = finalResult.title;
+            document.getElementById('res-emoji').innerText = finalResult.emoji;
+            document.getElementById('res-desc').innerText = finalResult.desc;
+        }, 2500);
+    }
+
+    function downloadCard() {
+        const card = document.getElementById('result-content');
+        const buttons = document.querySelector('.button-group');
+
+        // Hide buttons temporarily so they don't show in the PNG
+        buttons.style.visibility = 'hidden';
+
+        html2canvas(card, {
+            backgroundColor: null,
+            scale: 2, // Improves image quality for social media
+            logging: false,
+            useCORS: true
+        }).then(canvas => {
+            buttons.style.visibility = 'visible';
+            
+            const link = document.createElement('a');
+            link.download = `FLAMES_Result.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
